@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoQuest RPG: Misi Geologi Teknik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-stone: #0e1116;
+      --bg-panel: #161b24;
+      --gold: #d4af37;
+      --gold-light: #f3d56f;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(212, 175, 55, 0.09), transparent 45%),
+        linear-gradient(180deg, #0b0e13 0%, #121721 55%, #0c1017 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-rpg {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tekstur halus ala batu tambang / papan RPG */
+    .stone-card {
+      background: linear-gradient(160deg, rgba(28, 34, 46, 0.96), rgba(18, 22, 31, 0.98));
+      border: 1.5px solid rgba(212, 175, 55, 0.4);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Kotak perkamen / Data Field Log */
+    .field-log {
+      background: linear-gradient(145deg, #211d16 0%, #1a1712 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .field-log::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(212, 175, 55, 0.2);
+      border-radius: 0.6rem;
+      pointer-events: none;
+    }
+
+    /* Tombol bergaya RPG dengan depth */
+    .rpg-btn {
+      background: linear-gradient(180deg, #f3d56f 0%, #c89f2c 100%);
+      color: #161208;
+      border: 1px solid #fae49a;
+      box-shadow: 0 5px 0 #7c5e10, 0 10px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .rpg-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 #7c5e10, 0 12px 24px rgba(212, 175, 55, 0.28);
+    }
+
+    .rpg-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #7c5e10, 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .rpg-btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #041d15;
+      border: 1px solid #6ee7b7;
+      box-shadow: 0 5px 0 #065f46, 0 10px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .rpg-btn-emerald:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .rpg-btn-emerald:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #065f46;
+    }
+
+    /* Tombol opsi jawaban */
+    .option-btn {
+      background: linear-gradient(180deg, #1f2633 0%, #171c26 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 4px 0 #0c1017;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: rgba(212, 175, 55, 0.85);
+      background: linear-gradient(180deg, #273041 0%, #1c2330 100%);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0c1017;
+    }
+
+    .option-correct {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(6, 95, 70, 0.35)) !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35) !important;
+    }
+
+    .option-wrong {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.28), rgba(127, 29, 29, 0.35)) !important;
+      border-color: #f87171 !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    /* Animasi screen shake saat salah */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-8px, 4px); }
+      30% { transform: translate(8px, -4px); }
+      45% { transform: translate(-6px, -3px); }
+      60% { transform: translate(6px, 3px); }
+      75% { transform: translate(-3px, 2px); }
+      90% { transform: translate(3px, -2px); }
+    }
+
+    .shake-active {
+      animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animasi muncul halus */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeSlideUp 0.35s ease forwards;
+    }
+
+    /* Animasi Level Up Toast */
+    @keyframes levelUpPop {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+    }
+
+    .levelup-toast {
+      animation: levelUpPop 2.4s ease forwards;
+    }
+
+    .heart-lost {
+      filter: grayscale(1) opacity(0.3);
+      transform: scale(0.88);
+    }
+
+    .mode-card-active {
+      border-color: #d4af37 !important;
+      background: linear-gradient(160deg, rgba(212, 175, 55, 0.16), rgba(22, 27, 36, 0.98)) !important;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Toast Notifikasi Level Up -->
+  <div id="levelup-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-stone-950 font-rpg font-extrabold text-base sm:text-lg shadow-2xl border-2 border-yellow-100 pointer-events-none whitespace-nowrap">
+    ✨ LEVEL UP! RANK NAIK! ✨
+  </div>
+
+  <!-- Container Utama -->
+  <div id="app-shell" class="w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col min-h-screen">
+
+    <!-- HUD / Status Bar RPG (Muncul saat bermain) -->
+    <header id="hud-bar" class="hidden stone-card rounded-2xl p-3 sm:p-4 mb-4 sm:mb-5 sticky top-2 z-30 backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Rank & Level -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400/25 to-emerald-500/20 border border-amber-400/60 flex items-center justify-center shrink-0">
+            <span class="font-rpg font-extrabold text-amber-300 text-lg" id="hud-level">1</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider text-amber-300/90 font-semibold font-mono-tech">
+              Rank: <span id="hud-rank" class="text-amber-200">Magang Lab</span>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <div class="w-28 sm:w-40 h-2.5 bg-slate-900 rounded-full overflow-hidden border border-amber-500/30">
+                <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-300 rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+              </div>
+              <span id="hud-xp-text" class="text-[11px] font-mono-tech text-slate-300">0/100 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HP, Streak & Tombol Sound -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <div id="hud-hearts" class="flex items-center gap-1 bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-slate-700/70" title="Nyawa / HP">
+            <span class="text-lg transition-all duration-300" data-heart="1">❤️</span>
+            <span class="text-lg transition-all duration-300" data-heart="2">❤️</span>
+            <span class="text-lg transition-all duration-300" data-heart="3">❤️</span>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-1 bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-amber-500/30 text-xs font-mono-tech text-amber-200" title="Combo Streak">
+            <span>🔥</span>
+            <span id="hud-streak">0</span>
+          </div>
+
+          <button id="sound-toggle-hud" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/40 text-xs font-mono-tech text-amber-200 flex items-center gap-1.5 transition cursor-pointer" title="Toggle Efek Suara RPG">
+            <span id="sound-icon-hud">🔊</span>
+            <span id="sound-label-hud" class="hidden sm:inline">SFX ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar progres misi + streak mobile -->
+      <div class="mt-2.5 pt-2 border-t border-slate-700/50 flex items-center justify-between text-[11px] sm:text-xs font-mono-tech text-slate-400">
+        <div>
+          <span id="hud-mode-badge" class="text-emerald-400 font-semibold">QUEST MODE</span>
+          <span class="mx-1.5">•</span>
+          <span>Misi <span id="hud-progress" class="text-slate-200 font-semibold">1/8</span></span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="sm:hidden text-amber-200">🔥 <span id="hud-streak-mobile">0</span></span>
+          <span>Skor: <span id="hud-score" class="text-amber-300 font-bold">0</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- LAYAR 1: START SCREEN -->
+    <section id="screen-start" class="flex-1 flex flex-col justify-center items-center py-4 fade-in">
+      <div class="stone-card rounded-3xl p-6 sm:p-10 w-full text-center relative overflow-hidden">
+        <!-- Tombol Sound di pojok layar awal -->
+        <button id="sound-toggle-start" type="button" onclick="toggleSound()" class="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-400/40 text-xs font-mono-tech text-amber-200 flex items-center gap-1.5 transition cursor-pointer">
+          <span id="sound-icon-start">🔊</span>
+          <span id="sound-label-start">SFX ON</span>
+        </button>
+
+        <!-- Badge Ikon SVG -->
+        <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-500/20 to-emerald-500/20 border-2 border-amber-400/60 flex items-center justify-center shadow-lg">
+          <svg class="w-10 h-10 sm:w-12 sm:h-12 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 19h20L12 2z" />
+            <path d="M12 9v4" />
+            <path d="M8.5 19l3.5-6 3.5 6" />
+          </svg>
+        </div>
+
+        <p class="font-mono-tech text-xs sm:text-sm uppercase tracking-[0.22em] text-emerald-400 font-semibold mb-2">
+          Simulasi Interaktif Geologi Teknik
+        </p>
+        <h1 class="font-rpg text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 leading-tight mb-3">
+          GeoQuest RPG
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+          Uji nyali dan analisis geoteknikmu di lapangan! Klasifikasikan tanah <span class="text-amber-200 font-semibold">USCS &amp; AASHTO</span>, tangani lempung ekspansif, hingga nilai massa batuan dengan <span class="text-emerald-300 font-semibold">RMR, Q-System, &amp; GSI</span>.
+        </p>
+
+        <!-- Pilihan Mode -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto mb-7 text-left">
+          <button type="button" id="mode-quest" onclick="selectMode('quest')" class="mode-card-active rounded-2xl p-4 border-2 border-slate-700 bg-slate-900/60 transition cursor-pointer">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-rpg font-bold text-amber-200 text-base">⚔️ Quest Mode</span>
+              <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">8 MISI</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">Cerita &amp; studi kasus lapangan lengkap dengan data log lab/bor dan konsekuensi rekayasa.</p>
+          </button>
+
+          <button type="button" id="mode-boss" onclick="selectMode('boss')" class="rounded-2xl p-4 border-2 border-slate-700 bg-slate-900/60 transition cursor-pointer hover:border-amber-500/50">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-rpg font-bold text-rose-300 text-base">🐉 Boss Fight</span>
+              <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30">KUIS CEPAT</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">Tantangan acak berkecepatan tinggi dengan 3 HP. Satu kesalahan besar bisa meruntuhkan proyek!</p>
+          </button>
+        </div>
+
+        <!-- Jalur Rank -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono-tech text-slate-400 mb-7">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-700">Magang Lab</span>
+          <span>→</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-700">Asisten Praktikum</span>
+          <span>→</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-700">Field Engineer</span>
+          <span>→</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200">Lead Geotechnician</span>
+        </div>
+
+        <button type="button" onclick="startGame()" class="rpg-btn font-rpg font-extrabold text-base sm:text-lg px-8 sm:px-10 py-3.5 rounded-2xl tracking-wider cursor-pointer w-full sm:w-auto">
+          MULAI PETUALANGAN
+        </button>
+      </div>
+    </section>
+
+    <!-- LAYAR 2: GAMEPLAY -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col gap-4 fade-in">
+      <div class="stone-card rounded-3xl p-4 sm:p-7">
+        <!-- Header Misi -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="mission-tag" class="px-3 py-1 rounded-full text-[11px] font-mono-tech font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/40">
+            USCS • Tanah Berbutir Halus
+          </span>
+          <span id="mission-xp-reward" class="text-xs font-mono-tech text-amber-300 font-semibold">
+            +45 XP
+          </span>
+        </div>
+
+        <h2 id="mission-title" class="font-rpg text-xl sm:text-2xl font-bold text-amber-200 mb-2">
+          Judul Misi
+        </h2>
+        <p id="mission-story" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+          Deskripsi skenario...
+        </p>
+
+        <!-- Kotak Data Field Log / Perkamen -->
+        <div class="field-log rounded-2xl p-4 sm:p-5 mb-5">
+          <div class="flex items-center gap-2 text-xs font-mono-tech uppercase tracking-widest text-amber-300 font-bold mb-3">
+            <span>📜</span>
+            <span>Data Field Log &amp; Uji Laboratorium</span>
+          </div>
+          <div id="mission-data-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm font-mono-tech">
+            <!-- Data di-inject via JS -->
+          </div>
+        </div>
+
+        <!-- Pertanyaan Utama -->
+        <p id="mission-question" class="text-sm sm:text-base font-semibold text-white mb-3">
+          Pertanyaan aksi...
+        </p>
+
+        <!-- 4 Tombol Pilihan RPG -->
+        <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3">
+          <!-- Opsi di-inject via JS -->
+        </div>
+
+        <!-- Panel Umpan Balik Langsung -->
+        <div id="feedback-panel" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border-2 fade-in">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0">✅</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 id="feedback-heading" class="font-rpg font-bold text-base sm:text-lg">
+                  Analisis Tepat!
+                </h3>
+                <span id="feedback-delta" class="text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded-full">
+                  +45 XP
+                </span>
+              </div>
+              <p id="feedback-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                Penjelasan teknis...
+              </p>
+              <button id="next-btn" type="button" onclick="nextMission()" class="rpg-btn-emerald font-rpg font-bold text-sm sm:text-base px-6 py-2.5 rounded-xl tracking-wide cursor-pointer w-full sm:w-auto">
+                MISI BERIKUTNYA →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- LAYAR 3: END SCREEN (VICTORY / GAME OVER) -->
+    <section id="screen-end" class="hidden flex-1 flex flex-col justify-center items-center py-4 fade-in">
+      <div class="stone-card rounded-3xl p-6 sm:p-10 w-full text-center">
+        <div id="end-emoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+        <p id="end-subtitle" class="font-mono-tech text-xs sm:text-sm uppercase tracking-[0.2em] text-emerald-400 font-semibold mb-1">
+          Ekspedisi Selesai
+        </p>
+        <h2 id="end-title" class="font-rpg text-3xl sm:text-4xl font-extrabold text-amber-200 mb-3">
+          VICTORY!
+        </h2>
+        <p id="end-desc" class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto mb-6">
+          Ringkasan hasil misi...
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-7 font-mono-tech">
+          <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/80">
+            <div class="text-[11px] text-slate-400">Skor Akhir</div>
+            <div id="end-score" class="text-lg sm:text-xl font-bold text-amber-300 mt-0.5">0</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/80">
+            <div class="text-[11px] text-slate-400">Rank Akhir</div>
+            <div id="end-rank" class="text-sm sm:text-base font-bold text-emerald-300 mt-1">Magang Lab</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/80">
+            <div class="text-[11px] text-slate-400">Level</div>
+            <div id="end-level" class="text-lg sm:text-xl font-bold text-amber-200 mt-0.5">1</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/80">
+            <div class="text-[11px] text-slate-400">Akurasi</div>
+            <div id="end-accuracy" class="text-lg sm:text-xl font-bold text-sky-300 mt-0.5">0%</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button type="button" onclick="startGame()" class="rpg-btn font-rpg font-extrabold text-base px-8 py-3 rounded-2xl cursor-pointer w-full sm:w-auto">
+            MAIN LAGI
+          </button>
+          <button type="button" onclick="backToMenu()" class="px-6 py-3 rounded-2xl border border-slate-600 bg-slate-900/70 hover:bg-slate-800 text-slate-200 font-rpg font-semibold text-sm cursor-pointer w-full sm:w-auto transition">
+            MENU UTAMA
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-[11px] font-mono-tech text-slate-500 mt-4 pb-2">
+      GeoQuest RPG • Web Audio Synthesizer Aktif Tanpa File Eksternal
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. WEB AUDIO API - SINTESIS EFEK SUARA RPG
+    // =========================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'triangle', gainVal = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    // Suara klik menu
+    function sfxClick() {
+      playTone(520, 0.06, 'square', 0.06, 0);
+      playTone(760, 0.05, 'triangle', 0.05, 0.03);
+    }
+
+    // Suara benar / attack (arpeggio naik emerald)
+    function sfxCorrect() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        playTone(n, 0.18, 'triangle', 0.14, i * 0.075);
+      });
+    }
+
+    // Suara salah / damage (thud rendah)
+    function sfxWrong() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.36);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+      // Efek benturan sekunder
+      playTone(95, 0.22, 'square', 0.08, 0.05);
+    }
+
+    // Suara Level Up (fanfare RPG)
+    function sfxLevelUp() {
+      const notes = [523.25, 659.25, 783.99, 659.25, 1046.5];
+      const times = [0, 0.09, 0.18, 0.28, 0.38];
+      const durs = [0.12, 0.12, 0.12, 0.12, 0.42];
+      notes.forEach((n, i) => {
+        playTone(n, durs[i], 'triangle', 0.16, times[i]);
+      });
+    }
+
+    // Suara Game Over
+    function sfxGameOver() {
+      const notes = [392.0, 349.23, 311.13, 261.63];
+      notes.forEach((n, i) => {
+        playTone(n, 0.28, 'sawtooth', 0.1, i * 0.2);
+      });
+    }
+
+    // Suara Victory
+    function sfxVictory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 0.11, 0.22, 0.34, 0.52, 0.64];
+      const durs = [0.14, 0.14, 0.14, 0.22, 0.14, 0.55];
+      notes.forEach((n, i) => {
+        playTone(n, durs[i], 'triangle', 0.16, times[i]);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icons = [document.getElementById('sound-icon-hud'), document.getElementById('sound-icon-start')];
+      const labels = [document.getElementById('sound-label-hud'), document.getElementById('sound-label-start')];
+      icons.forEach((el) => { if (el) el.textContent = soundEnabled ? '🔊' : '🔇'; });
+      labels.forEach((el) => { if (el) el.textContent = soundEnabled ? 'SFX ON' : 'SFX OFF'; });
+      if (soundEnabled) sfxClick();
+    }
+
+    // =========================================================
+    // 2. DATA 8 MISI GEOLOGI TEKNIK & GEOMEKANIKA
+    // =========================================================
+    const MISSIONS = [
+      {
+        tag: "USCS • Tanah Berbutir Halus",
+        xp: 45,
+        title: "Misi #1: Fondasi Gedung 3 Lantai di Musim Hujan",
+        story: "Mandor proyek mendesak pengecoran fondasi telapak dangkal besok pagi karena mengejar jadwal. Sebelum menandatangani izin kerja, kamu memeriksa hasil uji lab tanah dasar pada kedalaman 1,5 meter.",
+        data: [
+          { label: "Lolos Ayakan No. 200", value: "68% (> 50% Halus)" },
+          { label: "Liquid Limit (LL)", value: "62%" },
+          { label: "Plasticity Index (PI)", value: "36% (di atas Garis-A)" },
+          { label: "Kondisi Lapangan", value: "Retak lebar saat kering" }
+        ],
+        question: "Klasifikasi USCS apa yang tepat dan bagaimana keputusanmu?",
+        options: [
+          { text: "Setujui pengecoran — tanah ini CL (Lempung plastisitas rendah) yang aman.", correct: false },
+          { text: "Tolak sementara & perbaiki tanah — tanah ini CH (Lempung plastisitas tinggi), rawan kembang-susut ekstrem.", correct: true },
+          { text: "Cukup padatkan dengan roller — tanah ini SP (Pasir gradasi buruk).", correct: false },
+          { text: "Lakukan uji RMR dan pasang rock bolt karena ini massa batuan.", correct: false }
+        ],
+        explainOk: "Tepat sekali! Lolos saringan No. 200 = 68% (>50%) menandakan tanah berbutir halus. Karena LL ≥ 50% (62%) dan PI di atas Garis-A, tanah ini adalah CH (High-plasticity Clay) yang sangat rawan kembang-susut dan berbahaya bagi fondasi dangkal.",
+        explainFail: "SIMULASI KEGAGALAN: Fondasi dicor di atas lempung CH! Saat musim kemarau tanah menyusut, dan saat hujan mengembang tak merata. Dinding lantai 1 retak diagonal dan lantai terangkat (heaving)."
+      },
+      {
+        tag: "USCS • Tanah Berbutir Kasar",
+        xp: 40,
+        title: "Misi #2: Material Timbunan Bendungan Urugan",
+        story: "Tim pengadaan menawarkan sumber material baru dari endapan sungai purba untuk dijadikan zona penyangga timbunan bendungan. Kamu menerima hasil uji saringan laboratorium.",
+        data: [
+          { label: "Tertahan Saringan No. 4", value: "62% (> 4,75 mm)" },
+          { label: "Lolos Saringan No. 200", value: "3% (< 5%)" },
+          { label: "Koefisien Keseragaman (Cu)", value: "6,8 (≥ 4)" },
+          { label: "Koefisien Gradasi (Cc)", value: "1,7 (antara 1–3)" }
+        ],
+        question: "Berdasarkan USCS, termasuk kelas apakah material tersebut?",
+        options: [
+          { text: "GW (Well-graded Gravel) — kerikil gradasi baik, padat, dan stabil.", correct: true },
+          { text: "GP (Poorly-graded Gravel) — ukuran butir terlalu seragam dan berongga.", correct: false },
+          { text: "SW (Well-graded Sand) — pasir gradasi baik.", correct: false },
+          { text: "CL (Low-plasticity Clay) — didominasi lempung.", correct: false }
+        ],
+        explainOk: "Analisis sempurna! Dominan tertahan No. 4 berarti kerikil (G), butiran halus <5%, serta nilai Cu ≥ 4 dan 1 ≤ Cc ≤ 3 membuktikan gradasinya lengkap/baik (W). GW sangat padat, kuat, dan ideal untuk timbunan.",
+        explainFail: "SIMULASI KEGAGALAN: Kamu menolak material GW terbaik dan malah memilih klasifikasi keliru. Anggaran proyek membengkak 35% karena mendatangkan agregat jauh yang tidak perlu."
+      },
+      {
+        tag: "AASHTO • Konstruksi Jalan Raya",
+        xp: 45,
+        title: "Misi #3: Evaluasi Subgrade Jalan Lintas Provinsi",
+        story: "Dinas Pekerjaan Umum meminta penilaian kelayakan tanah dasar (subgrade) untuk jalur distribusi logistik. Fokus utama proyek ini adalah ketahanan perkerasan jalan raya.",
+        data: [
+          { label: "Sistem Wajib Proyek", value: "AASHTO (Jalan Raya)" },
+          { label: "Lolos Saringan No. 200", value: "24% (≤ 35%)" },
+          { label: "Material Dominan", value: "Pasir halus berkerikil" },
+          { label: "Indeks Kelompok (GI)", value: "0 (Sangat Baik)" }
+        ],
+        question: "Manakah kelompok AASHTO yang paling sesuai dengan data ini?",
+        options: [
+          { text: "A-8 (Gambut / tanah sangat organik, tidak layak).", correct: false },
+          { text: "A-7 (Lempung plastisitas tinggi, kualitas buruk).", correct: false },
+          { text: "Kelompok A-1 s.d. A-3 (Kualitas sangat baik sampai baik untuk subgrade).", correct: true },
+          { text: "GSI 80–100 karena ini lapisan jalan.", correct: false }
+        ],
+        explainOk: "Mantap! Di sistem AASHTO, tanah dengan ≤ 35% lolos saringan No. 200 masuk kelompok A-1 hingga A-3 (berbutir kasar) yang sangat baik sebagai subgrade jalan raya, apalagi dengan Group Index (GI) = 0.",
+        explainFail: "SIMULASI KEGAGALAN: Salah klasifikasi membuat tim desain merencanakan lapis pondasi berlebih atau bahkan menyingkirkan tanah bagus yang seharusnya bisa langsung dipakai."
+      },
+      {
+        tag: "Mineralogi Lempung • Kembang-Susut",
+        xp: 45,
+        title: "Misi #4: Misteri Lantai Retak & Jalan Bergelombang",
+        story: "Dua bulan setelah serah terima, lantai gudang ringan terangkat dan jalan akses bergelombang hebat tepat setelah pergantian musim kemarau ke musim hujan.",
+        data: [
+          { label: "Liquid Limit (LL)", value: "74%" },
+          { label: "Plasticity Index (PI)", value: "44%" },
+          { label: "Hasil Uji XRD", value: "Dominan Montmorillonite" },
+          { label: "Perubahan Musim", value: "Hujan → Mengembang; Kering → Retak" }
+        ],
+        question: "Mengapa tanah berplastisitas tinggi (CH) mengalami kembang-susut ekstrem?",
+        options: [
+          { text: "Karena butiran pasirnya berputar saat terkena angin.", correct: false },
+          { text: "Karena mineral lempung pipih bermuatan negatif menarik molekul air masuk ke sela lembaran saat basah dan merapat saat kering.", correct: true },
+          { text: "Karena kandungan kerikil > 50% yang mengembang saat dipanaskan.", correct: false },
+          { text: "Karena pengaruh RQD inti bor yang terlalu tinggi.", correct: false }
+        ],
+        explainOk: "Benar! Mineral seperti Montmorillonite punya struktur lembaran pipih bermuatan negatif. Molekul air polar tertarik masuk ke sela-selanya sehingga volume mengembang drastis saat hujan dan menyusut ekstrem saat menguap.",
+        explainFail: "SIMULASI KEGAGALAN: Salah memahami mekanisme kembang-susut membuat perbaikan drainase gagal. Lempung aktif terus mengangkat struktur lantai setiap musim hujan."
+      },
+      {
+        tag: "USCS • Pasir Gradasi Buruk",
+        xp: 40,
+        title: "Misi #5: Area Parkir di Bekas Gumuk Pasir",
+        story: "Kamu menganalisis contoh tanah di pesisir untuk proyek area parkir. Secara visual seluruh butir pasir tampak hampir seragam ukurannya seperti gula pasir.",
+        data: [
+          { label: "Lolos Saringan No. 200", value: "2% (Sangat kecil)" },
+          { label: "Lolos Saringan No. 4", value: "94% (Dominan pasir)" },
+          { label: "Cu (Keseragaman)", value: "1,8 (< 6 untuk pasir)" },
+          { label: "Cc (Gradasi)", value: "0,9 (di luar 1–3)" }
+        ],
+        question: "Kode USCS apa yang menggambarkan pasir berbutir seragam ini?",
+        options: [
+          { text: "SW (Well-graded Sand).", correct: false },
+          { text: "SP (Poorly-graded Sand) — pasir gradasi buruk dengan banyak rongga.", correct: true },
+          { text: "MH (High-plasticity Silt).", correct: false },
+          { text: "GM (Silty Gravel).", correct: false }
+        ],
+        explainOk: "Tepat! Karena dominan lolos No. 4 & tertahan No. 200, ini pasir (S). Syarat pasir gradasi baik adalah Cu ≥ 6 dan 1 ≤ Cc ≤ 3. Karena tidak terpenuhi, maka kodenya SP (Poorly-graded Sand).",
+        explainFail: "SIMULASI KEGAGALAN: Karena tidak memperhitungkan sifat SP yang berongga dan seragam, terjadi penurunan setempat (settlement) yang membuat paving block ambles."
+      },
+      {
+        tag: "RMR • Bieniawski (Batuan)",
+        xp: 55,
+        title: "Misi #6: Pemotongan Lereng Batuan Jalan Tambang",
+        story: "Tim pemboran inti mengirimkan data awal dari dinding lereng batuan andesit yang akan dipotong sedalam 25 meter. Kini kamu menggunakan klasifikasi massa batuan RMR.",
+        data: [
+          { label: "UCS (Kuat Tekan)", value: "85 MPa (Batuan kuat)" },
+          { label: "RQD Inti Bor", value: "30% (Banyak retakan)" },
+          { label: "Kondisi Kekar", value: "Halus, terisi lempung lunak" },
+          { label: "Total Skor RMR Akhir", value: "34 (Kelas IV)" }
+        ],
+        question: "Bagaimana interpretasi kelas RMR = 34 bagi kestabilan lereng?",
+        options: [
+          { text: "Kelas I (Sangat Baik) — lereng tegak 85° aman tanpa penyangga.", correct: false },
+          { text: "Kelas IV (Buruk / Poor) — rawan longsor, perlu pelandaian lereng dan penyangga.", correct: true },
+          { text: "Gunakan saringan No. 200 dan uji Atterberg.", correct: false },
+          { text: "Masukkan ke kelas A-1 AASHTO untuk langsung diaspal.", correct: false }
+        ],
+        explainOk: "Cerdas! Pada skala RMR Bieniawski (0–100), skor 21–40 adalah Kelas IV (Buruk / Poor Rock). Meski UCS batuan utuhnya cukup kuat, RQD rendah dan kekar terisi lempung membuat massa batuan rawan meluncur.",
+        explainFail: "SIMULASI KEGAGALAN: Lereng dipotong terlalu curam! Blok batuan meluncur sepanjang bidang kekar yang licin berisi lempung lunak dan menutup akses tambang."
+      },
+      {
+        tag: "Q-System • Terowongan Bawah Tanah",
+        xp: 55,
+        title: "Misi #7: Desain Penyangga Terowongan PLTA",
+        story: "Dalam penggalian terowongan bawah tanah, insinyur penyanggaan menggunakan Q-System dari Barton untuk menentukan kebutuhan baut batuan (rock bolt) dan shotcrete.",
+        data: [
+          { label: "Rasio RQD / Jn", value: "Ukuran blok batuan" },
+          { label: "Rasio Jr / Ja", value: "Kuat geser antar blok" },
+          { label: "Rasio Jw / SRF", value: "Air tanah & tegangan aktif" },
+          { label: "Nilai Q Terhitung", value: "0,08 (Skala 0,001–1.000)" }
+        ],
+        question: "Apa arti nilai Q = 0,08 pada kondisi penggalian terowongan?",
+        options: [
+          { text: "Sangat Baik Sekali — terowongan dapat dibiarkan terbuka tanpa penyangga.", correct: false },
+          { text: "Sangat Buruk (Very Poor) — butuh penyangga berat seperti shotcrete bertulang, rock bolt rapat, atau steel ribs.", correct: true },
+          { text: "Artinya tanah berbutir halus golongan CL.", correct: false },
+          { text: "Artinya tidak ada retakan maupun air tanah.", correct: false }
+        ],
+        explainOk: "Brilian! Skala Q-System bersifat logaritmik (0,001 sampai 1.000). Nilai 0,01–0,1 masuk kategori Sangat Buruk (Very Poor), sehingga mutlak membutuhkan sistem penyangga berat untuk mencegah runtuhnya atap terowongan.",
+        explainFail: "SIMULASI KEGAGALAN: Terowongan digali tanpa penyangga berat di zona Q = 0,08. Atap terowongan mengalami keruntuhan blok batuan (cave-in) beberapa jam setelah peledakan."
+      },
+      {
+        tag: "GSI • Hoek & Brown (Boss Misi)",
+        xp: 65,
+        title: "Misi #8: BOSS — Pemetaan Cepat Singkapan Zona Sesar",
+        story: "Sebagai Lead Geotechnician di lapangan, kamu harus memberikan estimasi cepat tanpa menunggu uji lab untuk input pemodelan kestabilan lereng di software Hoek–Brown.",
+        data: [
+          { label: "Metode Dipilih", value: "GSI (Geological Strength Index)" },
+          { label: "Struktur Batuan", value: "Sangat Terkekarkan (Very Blocky)" },
+          { label: "Permukaan Kekar", value: "Sangat Buruk (Licin & Lapuk)" },
+          { label: "Kebutuhan Output", value: "Estimasi visual 0–100" }
+        ],
+        question: "Kisaran nilai GSI berapa yang paling akurat pada matriks Hoek & Brown?",
+        options: [
+          { text: "GSI 80–100 (Sangat Baik / Masif & Segar).", correct: false },
+          { text: "GSI 20–40 (Buruk — struktur sangat terkekarkan dengan dinding kekar lapuk/licin).", correct: true },
+          { text: "GSI 100 karena batuan masih terlihat.", correct: false },
+          { text: "Tidak bisa dinilai tanpa grafik Casagrande.", correct: false }
+        ],
+        explainOk: "LUAR BIASA! Dengan menyilangkan baris 'Sangat Terkekarkan' dan kolom 'Sangat Buruk (licin/lapuk)' pada matriks GSI Hoek & Brown, nilainya jatuh di kisaran 20–40 (Kualitas Buruk). Misi Geologi Teknik selesai dengan gemilang!",
+        explainFail: "SIMULASI KEGAGALAN: Input GSI yang terlalu tinggi di model Hoek–Brown menghasilkan Faktor Keamanan (FoS) palsu yang terlihat aman, padahal lereng berada di ambang longsor."
+      }
+    ];
+
+    // =========================================================
+    // 3. STATE GAME & SISTEM RANK
+    // =========================================================
+    const RANKS = [
+      { minLevel: 1, name: "Magang Lab" },
+      { minLevel: 2, name: "Asisten Praktikum" },
+      { minLevel: 3, name: "Field Engineer" },
+      { minLevel: 4, name: "Lead Geotechnician" }
+    ];
+
+    let gameState = {
+      mode: 'quest',       // 'quest' | 'boss'
+      missions: [],
+      index: 0,
+      xp: 0,
+      level: 1,
+      hp: 3,
+      maxHp: 3,
+      streak: 0,
+      score: 0,
+      correctCount: 0,
+      answered: false
+    };
+
+    function getRankName(level) {
+      let current = RANKS[0].name;
+      for (const r of RANKS) {
+        if (level >= r.minLevel) current = r.name;
+      }
+      return current;
+    }
+
+    function selectMode(mode) {
+      sfxClick();
+      gameState.mode = mode;
+      const questBtn = document.getElementById('mode-quest');
+      const bossBtn = document.getElementById('mode-boss');
+      if (mode === 'quest') {
+        questBtn.classList.add('mode-card-active');
+        bossBtn.classList.remove('mode-card-active');
+      } else {
+        bossBtn.classList.add('mode-card-active');
+        questBtn.classList.remove('mode-card-active');
+      }
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startGame() {
+      getAudioCtx();
+      sfxClick();
+
+      const orderedMissions = gameState.mode === 'boss' ? shuffle(MISSIONS) : [...MISSIONS];
+      gameState = {
+        mode: gameState.mode,
+        missions: orderedMissions,
+        index: 0,
+        xp: 0,
+        level: 1,
+        hp: 3,
+        maxHp: 3,
+        streak: 0,
+        score: 0,
+        correctCount: 0,
+        answered: false
+      };
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('hud-bar').classList.remove('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      updateHUD();
+      renderMission();
+    }
+
+    function backToMenu() {
+      sfxClick();
+      document.getElementById('hud-bar').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    function updateHUD() {
+      const xpInLevel = gameState.xp % 100;
+      document.getElementById('hud-level').textContent = gameState.level;
+      document.getElementById('hud-rank').textContent = getRankName(gameState.level);
+      document.getElementById('hud-xp-bar').style.width = `${xpInLevel}%`;
+      document.getElementById('hud-xp-text').textContent = `${xpInLevel}/100 XP`;
+      document.getElementById('hud-streak').textContent = gameState.streak;
+      document.getElementById('hud-streak-mobile').textContent = gameState.streak;
+      document.getElementById('hud-score').textContent = gameState.score;
+      document.getElementById('hud-mode-badge').textContent =
+        gameState.mode === 'boss' ? 'BOSS FIGHT' : 'QUEST MODE';
+      document.getElementById('hud-progress').textContent =
+        `${Math.min(gameState.index + 1, gameState.missions.length)}/${gameState.missions.length}`;
+
+      const hearts = document.querySelectorAll('#hud-hearts [data-heart]');
+      hearts.forEach((h, i) => {
+        if (i < gameState.hp) {
+          h.classList.remove('heart-lost');
+        } else {
+          h.classList.add('heart-lost');
+        }
+      });
+    }
+
+    function triggerLevelUpToast(newRank) {
+      const toast = document.getElementById('levelup-toast');
+      toast.textContent = `✨ LEVEL UP! Rank: ${newRank} ✨`;
+      toast.classList.remove('hidden');
+      toast.classList.remove('levelup-toast');
+      void toast.offsetWidth;
+      toast.classList.add('levelup-toast');
+      setTimeout(() => toast.classList.add('hidden'), 2450);
+    }
+
+    function renderMission() {
+      const m = gameState.missions[gameState.index];
+      gameState.answered = false;
+
+      document.getElementById('mission-tag').textContent = m.tag;
+      document.getElementById('mission-xp-reward').textContent = `+${m.xp} XP`;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-story').textContent = m.story;
+      document.getElementById('mission-question').textContent = m.question;
+
+      // Render Data Field Log
+      const dataGrid = document.getElementById('mission-data-grid');
+      dataGrid.innerHTML = '';
+      m.data.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'bg-black/30 rounded-xl px-3 py-2 border border-amber-500/20 flex flex-col';
+        div.innerHTML = `
+          <span class="text-[10px] uppercase tracking-wider text-amber-300/75">${item.label}</span>
+          <span class="text-slate-100 font-semibold mt-0.5">${item.value}</span>
+        `;
+        dataGrid.appendChild(div);
+      });
+
+      // Render 4 Opsi Jawaban
+      const optBox = document.getElementById('options-container');
+      optBox.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      m.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-left rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 cursor-pointer text-xs sm:text-sm text-slate-100';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-300 font-mono-tech font-bold flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span class="leading-relaxed pt-0.5">${opt.text}</span>
+        `;
+        btn.onclick = () => handleAnswer(i, btn);
+        optBox.appendChild(btn);
+      });
+
+      // Sembunyikan feedback panel
+      document.getElementById('feedback-panel').classList.add('hidden');
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.textContent =
+        gameState.index === gameState.missions.length - 1 ? 'LIHAT HASIL AKHIR 🏆' : 'MISI BERIKUTNYA →';
+
+      updateHUD();
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      if (gameState.answered) return;
+      gameState.answered = true;
+
+      const m = gameState.missions[gameState.index];
+      const chosen = m.options[selectedIndex];
+      const allBtns = document.querySelectorAll('#options-container button');
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        b.classList.remove('cursor-pointer');
+        if (m.options[idx].correct) {
+          b.classList.add('option-correct');
+        }
+      });
+
+      const panel = document.getElementById('feedback-panel');
+      const icon = document.getElementById('feedback-icon');
+      const heading = document.getElementById('feedback-heading');
+      const delta = document.getElementById('feedback-delta');
+      const text = document.getElementById('feedback-text');
+
+      if (chosen.correct) {
+        sfxCorrect();
+        gameState.correctCount += 1;
+        gameState.streak += 1;
+        const streakBonus = gameState.streak >= 2 ? (gameState.streak - 1) * 10 : 0;
+        const earnedXp = m.xp + streakBonus;
+        const oldLevel = gameState.level;
+
+        gameState.xp += earnedXp;
+        gameState.score += earnedXp * 2;
+        gameState.level = Math.floor(gameState.xp / 100) + 1;
+
+        if (gameState.level > oldLevel) {
+          setTimeout(() => {
+            sfxLevelUp();
+            triggerLevelUpToast(getRankName(gameState.level));
+          }, 320);
+        }
+
+        panel.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 border-emerald-400/70 bg-emerald-950/45 fade-in';
+        icon.textContent = '✅';
+        heading.textContent = 'Analisis Tepat! Proyek Aman!';
+        heading.className = 'font-rpg font-bold text-base sm:text-lg text-emerald-300';
+        delta.textContent = streakBonus > 0 ? `+${earnedXp} XP (Bonus 🔥)` : `+${earnedXp} XP`;
+        delta.className = 'text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+        text.textContent = m.explainOk;
+      } else {
+        sfxWrong();
+        clickedBtn.classList.add('option-wrong');
+        gameState.hp = Math.max(0, gameState.hp - 1);
+        gameState.streak = 0;
+
+        // Efek screen shake
+        const shell = document.getElementById('app-shell');
+        shell.classList.remove('shake-active');
+        void shell.offsetWidth;
+        shell.classList.add('shake-active');
+
+        panel.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 border-rose-500/70 bg-rose-950/45 fade-in';
+        icon.textContent = '⚠️';
+        heading.textContent = 'Keputusan Keliru! Terjadi Kerusakan!';
+        heading.className = 'font-rpg font-bold text-base sm:text-lg text-rose-300';
+        delta.textContent = '-1 HP ❤️';
+        delta.className = 'text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/40';
+        text.textContent = m.explainFail;
+      }
+
+      panel.classList.remove('hidden');
+      updateHUD();
+
+      // Jika HP habis, tombol langsung menuju hasil Game Over
+      if (gameState.hp <= 0) {
+        document.getElementById('next-btn').textContent = 'LIHAT RINGKASAN 💀';
+      }
+    }
+
+    function nextMission() {
+      sfxClick();
+      if (gameState.hp <= 0) {
+        showEndScreen(false);
+        return;
+      }
+      if (gameState.index + 1 < gameState.missions.length) {
+        gameState.index += 1;
+        renderMission();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showEndScreen(true);
+      }
+    }
+
+    function showEndScreen(isVictory) {
+      document.getElementById('hud-bar').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-end').classList.remove('hidden');
+
+      const total = gameState.missions.length;
+      const accuracy = Math.round((gameState.correctCount / total) * 100);
+
+      document.getElementById('end-score').textContent = gameState.score;
+      document.getElementById('end-rank').textContent = getRankName(gameState.level);
+      document.getElementById('end-level').textContent = gameState.level;
+      document.getElementById('end-accuracy').textContent = `${accuracy}%`;
+
+      if (isVictory) {
+        sfxVictory();
+        document.getElementById('end-emoji').textContent = '🏆';
+        document.getElementById('end-subtitle').textContent = 'Semua Misi Geoteknik Selesai';
+        document.getElementById('end-subtitle').className = 'font-mono-tech text-xs sm:text-sm uppercase tracking-[0.2em] text-emerald-400 font-semibold mb-1';
+        document.getElementById('end-title').textContent = 'VICTORY!';
+        document.getElementById('end-title').className = 'font-rpg text-3xl sm:text-4xl font-extrabold text-amber-300 mb-3';
+        document.getElementById('end-desc').textContent = `Hebat! Kamu berhasil menyelesaikan ${gameState.correctCount} dari ${total} skenario Geologi Teknik & Geomekanika dengan aman.`;
+      } else {
+        sfxGameOver();
+        document.getElementById('end-emoji').textContent = '💥';
+        document.getElementById('end-subtitle').textContent = 'Proyek Terhenti • HP Habis';
+        document.getElementById('end-subtitle').className = 'font-mono-tech text-xs sm:text-sm uppercase tracking-[0.2em] text-rose-400 font-semibold mb-1';
+        document.getElementById('end-title').textContent = 'GAME OVER';
+        document.getElementById('end-title').className = 'font-rpg text-3xl sm:text-4xl font-extrabold text-rose-400 mb-3';
+        document.getElementById('end-desc').textContent = `Jangan menyerah! Kamu menjawab benar ${gameState.correctCount} misi. Ulangi ekspedisi untuk menguasai klasifikasi USCS, AASHTO, RMR, Q-System, dan GSI.`;
+      }
+    }
+  </script>
+</body>
+</html>
