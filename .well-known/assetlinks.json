@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.fadiel2507.twa",
+        "sha256_cert_fingerprints": ["A7:6F:91:FE:95:B9:E1:6A:AF:31:46:B0:EA:0D:F5:71:2C:AE:EE:62:B9:1E:3F:66:95:2B:03:E9:17:CB:CD:C5"]
+      }
+    }]
